@@ -76,6 +76,7 @@ class DailyReportController extends BaseController
         $time = $validated['timeslot'] ?? Carbon::now('Asia/Manila')->format('Hi');
         $day = Carbon::now('Asia/Manila')->startOfDay();
         $today = $day->toDateString();
+        $yesterday = $day->copy()->subDay()->toDateString();
 
         $dailyReport = DailyReportEvents::where('report_name', $today)
             ->where('mailable', false)
@@ -114,7 +115,7 @@ class DailyReportController extends BaseController
         $cutoff = $day->copy()->setTime(17, 0);
 
         if ((int) $time <= 1700) {
-            $start = $day;
+            $start = "$yesterday 17:00";
             $end = $cutoff;
         } else {
             $start = $cutoff;
@@ -192,16 +193,18 @@ class DailyReportController extends BaseController
         $csvDailyReport = DailyReportEvents::where('file_path', $objectPath)
             ->first();
 
-        DailyReportEvents::where('report_name', $today)
-            ->where('mailable', true)
-            ->where('is_mail_sent', false)
-            ->where('id', '<', $csvDailyReport->id)
-            ->update([
-                'status' => 'overdue'
-            ]);
-        
-        if ($csvDailyReport->status == 'overdue') {
-            return response()->noContent();
+        if ($csvDailyReport) {
+            DailyReportEvents::where('report_name', $today)
+                ->where('mailable', true)
+                ->where('is_mail_sent', false)
+                ->where('id', '<', $csvDailyReport->id)
+                ->update([
+                    'status' => 'overdue'
+                ]);
+            
+            if ($csvDailyReport->status == 'overdue') {
+                return response()->noContent();
+            }
         }
 
         if (!$csvDailyReport) {

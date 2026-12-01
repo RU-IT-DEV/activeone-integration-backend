@@ -218,6 +218,8 @@ class DailyReportController extends BaseController
         }
 
         if (!$this->jsonRewrite($request, $fileUploadService)) {
+            $dailyReport->status = "rewrite failed @ $today $time";
+            $dailyReport->save();
             throw new \Exception("Json rewrite failed.", 400);
         }
 

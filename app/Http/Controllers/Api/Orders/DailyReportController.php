@@ -76,7 +76,6 @@ class DailyReportController extends BaseController
         $time = $validated['timeslot'] ?? Carbon::now('Asia/Manila')->format('Hi');
         $day = Carbon::now('Asia/Manila')->startOfDay();
         $today = $day->toDateString();
-        $yesterday = $day->copy()->subDay()->toDateString();
 
         $dailyReport = DailyReportEvents::where('report_name', $today)
             ->where('mailable', false)
@@ -115,7 +114,7 @@ class DailyReportController extends BaseController
         $cutoff = $day->copy()->setTime(17, 0);
 
         if ((int) $time <= 1700) {
-            $start = "$yesterday 17:00";
+            $start = $cutoff->copy()->subDay();
             $end = $cutoff;
         } else {
             $start = $cutoff;

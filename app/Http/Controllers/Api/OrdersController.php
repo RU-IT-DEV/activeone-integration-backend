@@ -311,9 +311,12 @@ class OrdersController extends BaseController
                 'min:11',
                 'regex:/^(09\d{9}|\+639\d{9})$/'
             ],
+            'edges.*.quantity' => 'required|integer|min:1|max:360',
             // Add more validation rules as needed
         ], [
-            'address.phone.regex' => "The phone number field must follow +639... input."
+            'address.phone.regex' => "The phone number field must follow +639... input.",
+            'edges.*.quantity.min' => "The items quantity must not be less than 1.",
+            'edges.*.quantity.max' => "The items quantity must not exceed 360."
         ]);
 
         try {

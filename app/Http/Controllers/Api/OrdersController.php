@@ -362,6 +362,11 @@ class OrdersController extends BaseController
                     }
     
                     if ($obj_item->quantity > 0) {
+                        if (!isset($obj_item->merchandise['price']['tax_amount'])) {
+                            $obj_item->merchandise['price']['tax_amount'] = 0;
+                            // throw new \Exception("Something went wrong while processing this item $product_title : $icd_code. Please report to activeonepharmacy@relianceunited.com.", 400);
+                        }
+
                         $orderDetails[] = [
                             'order_id' => $order->id,
                             'shopify_productId' => $obj_item->merchandise['product']['id'], 
@@ -466,7 +471,7 @@ class OrdersController extends BaseController
     
             return $this->sendResponse($response, "Order has been added.");
         } catch (\Exception $e) {
-            logger()->error($e->getMessage());
+            logger()->error("OrdersController: store: " . $reqData['customer'] . " ->" . $e->getMessage());
             DB::rollback();
             return $this->sendError($e->getMessage(), [], 500);
         }

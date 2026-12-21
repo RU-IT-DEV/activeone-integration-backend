@@ -11,6 +11,7 @@ use App\Http\Controllers\Api\DoctorsController;
 use App\Http\Controllers\Api\FileSystemController;
 use App\Http\Controllers\Api\OrderPrescriptionController;
 use App\Http\Controllers\Api\Orders\DailyReportController;
+use App\Http\Controllers\Api\Orders\IntellicareRerunController;
 use App\Http\Controllers\Api\OrdersController;
 use App\Http\Controllers\Api\ProcessJobsController;
 use App\Http\Controllers\Api\ProductsController;
@@ -51,6 +52,7 @@ Route::group(['namespace' => 'Api', 'middleware' => ['cors']], function () {
     Route::middleware('order.icd.api.key')->group(function () {
         Route::prefix('admin/orders')->group(function () {
             Route::post('update-icds', [OrdersController::class, 'updateOrderIcDs']);
+            Route::post('rerun-intellicare-transaction', [IntellicareRerunController::class, 're_createIntellicareTransaction']);
             Route::post('daily-report', [DailyReportController::class, 'store']);
             Route::post('daily-report/json-rewrite', [DailyReportController::class, 'jsonRewrite']);
             Route::post('daily-report/generate', [DailyReportController::class, 'createCSVReport']);
